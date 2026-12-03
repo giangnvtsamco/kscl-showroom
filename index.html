@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KSCL SAMCO">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -40,6 +40,8 @@
   --chrome:linear-gradient(135deg,#3a414b 0%,#8a929e 45%,#4a525d 55%,#7c8490 100%); --shadow:none; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
+/* v3.6: chạm 2 lần không phóng to (như Phòng KD, Xe Demo) */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-block:0 calc(var(--tabbar) + 28px + env(safe-area-inset-bottom,0px))}
@@ -434,6 +436,7 @@ window.addEventListener("error",function(e){showFatal((e.message||"lỗi không 
 </div>
 
 <script src="config.js"></script>
+<script src="https://giangnvtsamco.github.io/samco-core/v1/api.js?v=1.2"></script>
 <script>
 const BOOT={view:"",bp:""};
 (function(){
@@ -445,12 +448,11 @@ const API_URL = String(window.API_URL || ""); // link /exec nằm trong config.j
 // Gọi máy chủ Apps Script. Gửi dạng text/plain và không kèm cookie nên không dính tài khoản Google trên trình duyệt.
 /* Gửi ảnh: tự thử lại tối đa 2 lần (mạng chập chờn) */
 const runRetry=async(fn,...args)=>{let last;for(let k=0;k<3;k++){try{return await run(fn,...args)}catch(e){last=e;if(/Mã |quyền/.test(String(e&&e.message||e)))break;await new Promise(r=>setTimeout(r,1500*(k+1)))}}throw last};
+// v3.6: gọi máy chủ qua samco-core (hàm call dùng chung với Phòng KD, Xe Demo; nhận kèm phiên bản máy chủ)
 const run=(fn,...args)=>{
   if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(API_URL))return Promise.reject(new Error("Chưa cấu hình API_URL (link kết thúc bằng /exec)."));
-  return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args}),redirect:"follow",credentials:"omit"})
-    .then(r=>{if(!r.ok)throw new Error("Hệ thống đang bận. Vui lòng thử lại sau.");return r.text()})
-    .then(t=>{let j;try{j=JSON.parse(t)}catch(_){throw new Error("Hệ thống đang bận. Vui lòng thử lại sau.")}if(!j.ok)throw new Error(j.error||"Hệ thống đang bận. Vui lòng thử lại sau.");return j.data})
-    .catch(e=>{const m=String(e&&e.message||e);throw new Error(/Failed to fetch|NetworkError|Load failed|network/i.test(m)?"Không kết nối được. Vui lòng kiểm tra mạng và thử lại.":m)});
+  if(typeof call!=="function")return Promise.reject(new Error("Không tải được thư viện chung. Vui lòng tải lại trang."));
+  return call(fn,...args).catch(e=>{throw e instanceof Error?e:new Error(String(e||"Hệ thống đang bận. Vui lòng thử lại sau."))});
 };
 const errText=e=>(e&&e.message?e.message:String(e||"Lỗi không xác định")).replace(/^Exception:\s*/,"");
 const FREQ={day:"Ngày",week:"Tuần",month:"Tháng"};
@@ -1020,10 +1022,14 @@ $("tc-groups").addEventListener("click",e=>{const b=e.target.closest("button[dat
 $("tc-list").addEventListener("click",e=>{const b=e.target.closest("button[data-tsample]");if(!b)return;const cp=STD.checkpoints.find(x=>x.id===b.closest(".card").dataset.cp);lbOpen(cp.samples,+b.dataset.tsample)});
 
 /* ---------- chân trang: phiên bản + báo bản mới ---------- */
-const APP_V="3.5.0";
+const APP_V="3.6.0";
 (function(){const f=document.createElement("footer");f.className="app-foot";
-  f.innerHTML="KSCL Showroom · phiên bản "+APP_V+"<br>© "+new Date().getFullYear()+" VinFast SAMCO Bình Tân · Lưu hành nội bộ";
+  f.innerHTML="KSCL Showroom · phiên bản "+APP_V+'<span class="api-v"></span><br>© '+new Date().getFullYear()+" VinFast SAMCO Bình Tân · Lưu hành nội bộ";
   (document.querySelector(".wrap")||document.body).appendChild(f);
+  // v3.6: phiên bản máy chủ (Apps Script) sau lần gọi đầu; cũ hơn giao diện (khác số thứ 2) thì ghi đỏ — giống chân trang samco-core
+  const so=v=>String(v||"").split(".").slice(0,2).map(Number),cu=(a,b)=>{a=so(a);b=so(b);return a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1])};
+  const showV=v=>{const s=f.querySelector(".api-v");if(!s||!v)return;const c=cu(v,APP_V);s.textContent=" · máy chủ "+v+(c?" (chưa cập nhật)":"");s.style.color=c?"var(--bad)":"";s.style.fontWeight=c?"700":""};
+  showV(window.API_V);document.addEventListener("api-v",e=>showV(e.detail));
   const check=()=>fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
     if(!j||!j.v||j.v===APP_V||document.querySelector(".upd-bar"))return;
     const b=document.createElement("button");b.type="button";b.className="upd-bar";b.textContent="Đã có bản mới · bấm để tải lại";b.onclick=()=>location.reload();document.body.appendChild(b)}).catch(()=>{});
