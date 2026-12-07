@@ -1,11 +1,11 @@
 # KSCL Showroom · VinFast SAMCO Bình Tân
 
-https://kscl.vinfastsamcobinhtan.com · bản **v3.6**
+https://kscl.vinfastsamcobinhtan.com · bản **v3.6.2**
 
 ## Kiến trúc
 Giao diện (GitHub Pages) → Apps Script (link `/exec` trong `config.js`) → Google Sheet + Drive.
 Code Apps Script (`.gs`) **không** để ở repo này; bản lưu nằm ở repo riêng tư `samco-apps-script`.
-App một file (`index.html`). Gọi máy chủ bằng `samco-core/v1/api.js` (dùng chung với Phòng KD, Xe Demo). Chưa dùng `style.css`, `ui.js` của samco-core: KSCL tự đặt hàm `$` khác nghĩa (`$` = getElementById), muốn dùng phải viết lại cả giao diện. Ảnh chụp và báo cáo lưu trong thư mục Drive "Kiểm soát chất lượng".
+App một file (`index.html`). Từ 3.6.2 dùng đủ bộ chung `samco-core/v1` như Phòng KD, Xe Demo: `style.css` (màu, chữ, nút, thẻ, form, bảng, tab), `api.js` (gọi máy chủ), `ui.js` (`$` = querySelector nên viết `$("#id")`, `esc`, `toast`, `store`, `appFoot`). `<style>` trong `index.html` chỉ còn phần riêng của KSCL (phiếu chấm, ảnh, bàn phím số, xem ảnh lớn). Ảnh chụp và báo cáo lưu trong thư mục Drive "Kiểm soát chất lượng".
 
 ## Đường dẫn
 | Link | Ai dùng | Nội dung |
@@ -34,6 +34,7 @@ App một file (`index.html`). Gọi máy chủ bằng `samco-core/v1/api.js` (d
 3. Đổi link Apps Script: chỉ sửa `config.js`.
 
 ## Phiên bản
+- v3.6.2 (12/2026): giao diện theo samco-core: nạp `style.css` + `ui.js`, bỏ phần CSS trùng; thanh tab, nút, chip trạng thái, KPI, form, bảng, chân trang giống Phòng KD và Xe Demo. Không đổi Apps Script (vẫn 3.6.x).
 - v3.6 (03/12/2026): chạm 2 lần không phóng to; gọi máy chủ qua samco-core `api.js`; chân trang hiện phiên bản máy chủ (đỏ "chưa cập nhật" khi Apps Script cũ hơn). Cần Apps Script 3.6: đọc/ghi cột theo tên tiêu đề, menu KSCL → Kiểm tra tiêu đề cột.
 - v3.5 (17/11/2026): mã truy cập 4 số (tự đổi từ mã 6 số); mở lại vào thẳng trang của mình; ảnh gửi lỗi có nút Thử lại; bỏ 2 lệnh xóa dữ liệu khỏi menu; sao lưu hằng tuần, sheet _Log; chân trang phiên bản.
 - v3.4: ảnh chụp theo từng tiêu chí; tự xóa phiếu nháp cũ hơn 60 ngày; link Apps Script chuyển sang `config.js`.
