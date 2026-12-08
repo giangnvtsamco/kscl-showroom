@@ -14,7 +14,7 @@
 <script>try{var t=JSON.parse(localStorage.getItem("kscl:theme"));if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
-<!-- v3.6.2: giao diện dùng chung samco-core (màu, chữ, nút, thẻ, form, bảng, tab, thông báo, chân trang) như Phòng KD, Xe Demo -->
+<!-- v3.6.2+: giao diện dùng chung samco-core (màu, chữ, nút, thẻ, form, bảng, tab, thông báo, chân trang) như Phòng KD, Xe Demo -->
 <link rel="stylesheet" href="https://giangnvtsamco.github.io/samco-core/v1/style.css?v=1.2">
 <style>
 /* Chỉ còn phần riêng của KSCL. Màu, chữ, nút, chip, KPI, form, bảng, tab, thông báo lấy từ samco-core/style.css. */
@@ -241,7 +241,7 @@ window.addEventListener("error",function(e){showFatal((e.message||"lỗi không 
           <div id="issues" style="display:flex;flex-direction:column;gap:8px"></div>
         </div>
         <label class="field"><span class="lbl">Nhận xét</span><textarea class="inp" id="sum" placeholder="Hiện trên báo cáo PDF"></textarea></label>
-        <button class="btn cta pri" id="save-rep">Lưu kết quả</button>
+        <button class="btn cta pri" id="save-rep" disabled>Lưu kết quả</button>
         <p class="hint" id="scale-note"></p>
       </section>
     </div>
@@ -523,6 +523,7 @@ const photosOf=key=>D.photos[key]||(D.photos[key]=[]);
    Kết quả vẫn lưu theo từng khu vực / tiêu chí VinFast nên báo cáo 7 phần không đổi. Tiêu chí chưa có lộ trình: xếp theo Phần như cũ. */
 const rName=r=>String(r).replace(/^\d+\s*[.\-–]?\s*/,"")||r,rCode=r=>(String(r).match(/^(\d+)/)||[])[1]||"";
 function walkCards(){
+  if(!CR)return[];
   const m=new Map();
   for(const i of instances())for(const c of i.crit){
     const r=String(c.route||"").trim();let k,card;
@@ -618,6 +619,7 @@ function renderStaff(){
   renderReport();
 }
 function rerenderCard(key){
+  if(!CR)return;
   const cards=walkCards(),card=cards.find(c=>c.key===key),el=document.querySelector(`.card[data-key="${CSS.escape(key)}"]`);
   if(!card||!el)return renderStaff();
   el.outerHTML=cardHTML(card);
@@ -666,8 +668,8 @@ $("#v-kiem-tra").addEventListener("click",e=>{
   const cc=b.closest("[data-carry]");
   if(cc){const id=cc.dataset.carry,it=carryList().find(x=>x.id===id);if(!it)return;
     if(b.dataset.cph!==undefined){lbOpen(carryPhotos(it),+b.dataset.cph);return}
-    if(b.dataset.f!==undefined){const v=b.dataset.f==="1";if(D.carry[id]===v)delete D.carry[id];else D.carry[id]=v;saveDraft();const ck=cc.closest(".card")?.dataset.key;if(ck)rerenderCard(ck);else renderReport()}return}
-  const card=b.closest(".card");if(!card)return;const key=card.dataset.key,wc=walkCards().find(c=>c.key===key);if(!wc)return;
+    if(b.dataset.f!==undefined){const v=b.dataset.f==="1";if(D.carry[id]===v)delete D.carry[id];else D.carry[id]=v;saveDraft();const ck=cc.closest(".card[data-key]")?.dataset.key;if(ck)rerenderCard(ck);else renderReport()}return}
+  const card=b.closest(".card[data-key]");if(!card||!CR)return;const key=card.dataset.key,wc=walkCards().find(c=>c.key===key);if(!wc)return;
   if(b.dataset.sample!==undefined){lbOpen(cardSamples(wc),+b.dataset.sample);return}
   if(b.dataset.crs){const it=wc.items.find(x=>x.c.id===b.dataset.crs);if(it)lbOpen(it.c.samples||[],0);return}
   if(b.dataset.retry!==undefined){const pk=b.closest(".photos")?.dataset.pk||key;const p=photosOf(pk)[+b.dataset.retry];if(p&&p.full)sendPhoto(p,key);else toast("Ảnh này cần chụp lại.");return}
@@ -682,7 +684,7 @@ $("#v-kiem-tra").addEventListener("input",e=>{const t=e.target;if(!t.classList.c
 $("#v-kiem-tra").addEventListener("change",async e=>{
   const t=e.target;if(t.classList.contains("note")){renderReport();return}
   if(!t.matches('input[type=file]'))return;
-  const key=t.closest(".card").dataset.key,wc=walkCards().find(c=>c.key===key);if(!wc)return;
+  const key=t.closest(".card[data-key]")?.dataset.key;if(!key||!CR)return;const wc=walkCards().find(c=>c.key===key);if(!wc)return;
   const pk=t.closest(".photos").dataset.pk,cid=pk.split("|").pop();
   const label=(wc.sub?wc.sub+" - ":"")+wc.title+" - "+cid;
   const files=[...t.files];t.value="";
@@ -709,6 +711,7 @@ function reportData(){
     issues:issuesNow(),nhom:D.nhom};
 }
 $("#save-rep").onclick=async()=>{
+  if(!CR){toast("Vui lòng chờ tải xong tiêu chí.");return}
   const d=reportData();if(!d.inspector){toast("Vui lòng nhập người kiểm tra.");$("#m-inspector").focus();window.scrollTo(0,0);return}
   if(hasNhom()&&!nhomObj()){toast("Vui lòng chọn nhóm trực.");$("#nhom-wrap").scrollIntoView({behavior:"smooth",block:"center"});return}
   if(d.issues.some(i=>!i.todo&&!i.note)){toast("Vui lòng ghi chú cho mục Không đạt.");document.querySelector("input.note:placeholder-shown")?.focus();return}
@@ -902,7 +905,7 @@ $("#tc-groups").addEventListener("click",e=>{const b=e.target.closest("button[da
 $("#tc-list").addEventListener("click",e=>{const b=e.target.closest("button[data-tsample]");if(!b)return;const cp=STD.checkpoints.find(x=>x.id===b.closest(".card").dataset.cp);lbOpen(cp.samples,+b.dataset.tsample)});
 
 /* ---------- chân trang: samco-core appFoot (phiên bản, máy chủ, báo bản mới) ---------- */
-const APP_V="3.6.2";
+const APP_V="3.6.3";
 appFoot("KSCL Showroom",APP_V,$("#app-foot"));
 
 /* ---------- boot ---------- */
