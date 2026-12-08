@@ -1,6 +1,6 @@
 # KSCL Showroom · VinFast SAMCO Bình Tân
 
-https://kscl.vinfastsamcobinhtan.com · bản **v3.6.2**
+https://kscl.vinfastsamcobinhtan.com · bản **v3.6.3**
 
 ## Kiến trúc
 Giao diện (GitHub Pages) → Apps Script (link `/exec` trong `config.js`) → Google Sheet + Drive.
@@ -34,6 +34,7 @@ App một file (`index.html`). Từ 3.6.2 dùng đủ bộ chung `samco-core/v1`
 3. Đổi link Apps Script: chỉ sửa `config.js`.
 
 ## Phiên bản
+- v3.6.3 (08/12/2026): sửa lỗi 3.6.2 "null is not an object (CR.checkpoints)" khi bấm Ngày/Tuần/Tháng, Nhóm trực hoặc Xem kết quả lúc tiêu chí chưa tải xong. Nút Lưu kết quả khóa tới khi tải xong.
 - v3.6.2 (12/2026): giao diện theo samco-core: nạp `style.css` + `ui.js`, bỏ phần CSS trùng; thanh tab, nút, chip trạng thái, KPI, form, bảng, chân trang giống Phòng KD và Xe Demo. Không đổi Apps Script (vẫn 3.6.x).
 - v3.6 (03/12/2026): chạm 2 lần không phóng to; gọi máy chủ qua samco-core `api.js`; chân trang hiện phiên bản máy chủ (đỏ "chưa cập nhật" khi Apps Script cũ hơn). Cần Apps Script 3.6: đọc/ghi cột theo tên tiêu đề, menu KSCL → Kiểm tra tiêu đề cột.
 - v3.5 (17/11/2026): mã truy cập 4 số (tự đổi từ mã 6 số); mở lại vào thẳng trang của mình; ảnh gửi lỗi có nút Thử lại; bỏ 2 lệnh xóa dữ liệu khỏi menu; sao lưu hằng tuần, sheet _Log; chân trang phiên bản.
